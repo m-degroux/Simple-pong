@@ -1,0 +1,169 @@
+
+console.log("Slimple Pong");
+
+const canvas = document.getElementById("pong");
+const ctx = canvas.getContext("2d");
+const scoreDisplay = document.getElementById("score");
+const btnStart = document.getElementById("lancer");
+const btnReset = document.getElementById("recommencer");
+
+
+const paddleWidth = 80;
+const paddleHeight = 10;
+const ballRadius = 10;
+const maxBallSpeedX = 6;
+const paddleSpeed = 4;
+
+let paddleX = (canvas.width - paddleWidth) / 2;
+let paddleY = (canvas.height - paddleHeight) - 10;
+
+let ballX = paddleX + paddleWidth / 2;
+let ballY = paddleY - ballRadius - 1;
+let ballSpeedX = 2;
+let ballSpeedY = -2;
+
+let score = 0;
+let running = false;
+let animationId = null;
+let scoreInterval = null;
+
+const keys = { left: false, right: false };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+function placeBallOnPaddle() {
+    paddleX = clamp(paddleX, 0, canvas.width - paddleWidth);
+    ballX = paddleX + paddleWidth / 2;
+    ballY = paddleY - ballRadius - 1;
+    ballSpeedX = 2;
+    ballSpeedY = -2;
+}
+
+function draw() {
+    if (!running) {
+        placeBallOnPaddle();
+    }
+    // font
+    ctx.fillStyle = "black";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // raquette
+    ctx.fillStyle = "white";
+    ctx.fillRect(paddleX, paddleY, paddleWidth, paddleHeight);
+
+    // balle
+    ctx.beginPath();
+    ctx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+    ctx.fillStyle = "white";
+    ctx.fill();
+    ctx.closePath();
+
+    // score affiche
+    if (scoreDisplay) scoreDisplay.textContent = score;
+}
+
+function update() {
+    // movement raquette
+    if (keys.left) paddleX -= paddleSpeed;
+    if (keys.right) paddleX += paddleSpeed;
+    paddleX = clamp(paddleX, 0, canvas.width - paddleWidth);
+
+    if (!running) return;
+
+    // movement balle
+    ballX += ballSpeedX;
+    ballY += ballSpeedY;
+
+    // collisions avec murs
+    if (ballX - ballRadius <= 0 || ballX + ballRadius >= canvas.width) {
+        ballSpeedX = -ballSpeedX;
+    }
+    if (ballY - ballRadius <= 0) {
+        ballSpeedY = -ballSpeedY;
+    }
+
+    // collision avec raquette
+    if (
+        ballY + ballRadius >= paddleY &&
+        ballX >= paddleX &&
+        ballX <= paddleX + paddleWidth &&
+        ballSpeedY > 0
+    ) {
+        ballSpeedY = -ballSpeedY;
+        const hitPos = (ballX - (paddleX + paddleWidth / 2)) / (paddleWidth / 2);
+        ballSpeedX += hitPos;
+        ballSpeedX = Math.max(-maxBallSpeedX, Math.min(maxBallSpeedX, ballSpeedX));
+    }
+    // partie perdue
+    if (ballY - ballRadius > canvas.height) {
+        stopGame();
+    }
+}
+
+function loop() {
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+function startGame() {
+    if (running) return;
+    placeBallOnPaddle();
+    running = true;
+    ballSpeedX = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5);
+    ballSpeedY = -(1.5 + Math.random() * 1.5);
+    score = 0;
+   if (scoreInterval) clearInterval(scoreInterval);
+    scoreInterval = setInterval(() => {
+        if (running) {
+            score++;
+            if (scoreDisplay) scoreDisplay.textContent = score;
+        }
+    }, 1000);
+}
+
+function stopGame() {
+    running = false;
+    keys.left = false;
+    keys.right = false;
+    placeBallOnPaddle();
+    draw();
+    setTimeout(() => {
+        alert("Partie terminée ! Votre score : " + score);
+    }, 50);
+    score = 0;
+}
+
+function resetGame() {
+    stopGame();
+    paddleX = (canvas.width - paddleWidth) / 2;
+    keys.left = false;
+    keys.right = false;
+    placeBallOnPaddle();
+    draw();
+}
+
+// events
+btnStart && btnStart.addEventListener("click", startGame);
+btnReset && btnReset.addEventListener("click", resetGame);
+
+window.addEventListener("keydown", (e) => {
+    // lancer avece espace
+    if (e.code === "Space") {
+        e.preventDefault();
+        if (!running) startGame();
+        return;
+    }
+    if (e.key === "ArrowLeft") keys.left = true;
+    if (e.key === "ArrowRight") keys.right = true;
+});
+
+window.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") keys.left = true;
+    if (e.key === "ArrowRight") keys.right = true;
+});
+window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft") keys.left = false;
+    if (e.key === "ArrowRight") keys.right = false;
+});
+
+requestAnimationFrame(loop);
