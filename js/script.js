@@ -6,6 +6,11 @@ const ctx = canvas.getContext("2d");
 const scoreDisplay = document.getElementById("score");
 const btnStart = document.getElementById("lancer");
 const btnReset = document.getElementById("recommencer");
+const instruction = document.getElementById("instructions");
+const instructionTemps = document.getElementById("instructions").innerHTML;
+const btnLancer = document.getElementById("lancer");
+
+
 
 
 const paddleWidth = 80;
@@ -34,8 +39,8 @@ function placeBallOnPaddle() {
     paddleX = clamp(paddleX, 0, canvas.width - paddleWidth);
     ballX = paddleX + paddleWidth / 2;
     ballY = paddleY - ballRadius - 1;
-    ballSpeedX = 2;
-    ballSpeedY = -2;
+    ballSpeedX = 1;
+    ballSpeedY = -1;
 }
 
 function draw() {
@@ -89,8 +94,6 @@ function update() {
         ballSpeedY > 0
     ) {
         ballSpeedY = -ballSpeedY;
-        const hitPos = (ballX - (paddleX + paddleWidth / 2)) / (paddleWidth / 2);
-        ballSpeedX += hitPos;
         ballSpeedX = Math.max(-maxBallSpeedX, Math.min(maxBallSpeedX, ballSpeedX));
     }
     // partie perdue
@@ -107,11 +110,11 @@ function loop() {
 
 function startGame() {
     if (running) return;
+    btnStart.classList.add("hidden");
     placeBallOnPaddle();
     running = true;
     ballSpeedX = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5);
-    ballSpeedY = -(1.5 + Math.random() * 1.5);
-    score = 0;
+    ballSpeedY = -1;
    if (scoreInterval) clearInterval(scoreInterval);
     scoreInterval = setInterval(() => {
         if (running) {
@@ -119,25 +122,25 @@ function startGame() {
             if (scoreDisplay) scoreDisplay.textContent = score;
         }
     }, 1000);
+    instruction.innerHTML = "";
 }
 
 function stopGame() {
+    btnStart.classList.remove("hidden");    
     running = false;
+    paddleX = (canvas.width - paddleWidth) / 2;
     keys.left = false;
     keys.right = false;
-    placeBallOnPaddle();
-    draw();
+    const finalScore = score;
     setTimeout(() => {
-        alert("Partie terminée ! Votre score : " + score);
-    }, 50);
+        alert("Partie terminée ! Votre score : " + finalScore);
+    }, 5);
+    instruction.innerHTML = instructionTemps;
     score = 0;
 }
 
 function resetGame() {
     stopGame();
-    paddleX = (canvas.width - paddleWidth) / 2;
-    keys.left = false;
-    keys.right = false;
     placeBallOnPaddle();
     draw();
 }
@@ -167,3 +170,6 @@ window.addEventListener("keyup", (e) => {
 });
 
 requestAnimationFrame(loop);
+
+
+

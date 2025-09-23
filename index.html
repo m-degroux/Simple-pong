@@ -6,14 +6,22 @@
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <i class="fa-regular fa-gear"></i>
+    <main class="main" role="main"></main>
+    <span class="fa-regular fa-gear" aria-hidden="true"></span>
     <h1 class="tracking-in-contract">Slimple Pong</h1>
+    <p class="score" aria-live="polite">Score : <span id="score">0</span></p>
+    <p id="instructions">
+      Déplacez la raquette avec les flèches gauche et droite.
+      Appuyez sur Espace ou sur le bouton "Lancer" pour démarrer le jeu.
+      Appuyez sur "Réinitialiser" pour replacer la raquette et la balle .
+    </p>
     <canvas id="pong" width="400" height="600" aria-label="Jeu SoloPong. Déplacez la requette avec les flèches gauche/droite ou les boutons tactiles.">
         Votre navigateur ne supporte pas Canvas.
     </canvas>
-    <button id="lancer">Lancer</button>
-    <button id="recommencer">Réinitialiser</button>
-    <p class="score">Score : <span id="score">0</span></p>
+    <div class="controls" >
+      <button id="lancer" type="button">Lancer</button>
+      <button id="recommencer" type="button">Réinitialiser</button>
+    </div>
     <script src="js/script.js"></script>
 </body>
 
