@@ -10,7 +10,8 @@ const instruction = document.getElementById("instructions");
 const instructionTemps = document.getElementById("instructions").innerHTML;
 const btnLancer = document.getElementById("lancer");
 
-
+const leftBtn = document.getElementById("leftBtn");
+const rightBtn = document.getElementById("rightBtn");
 
 
 const paddleWidth = 80;
@@ -39,8 +40,8 @@ function placeBallOnPaddle() {
     paddleX = clamp(paddleX, 0, canvas.width - paddleWidth);
     ballX = paddleX + paddleWidth / 2;
     ballY = paddleY - ballRadius - 1;
-    ballSpeedX = 1;
-    ballSpeedY = -1;
+    ballSpeedX = 2;
+    ballSpeedY = -2;
 }
 
 function draw() {
@@ -114,7 +115,7 @@ function startGame() {
     placeBallOnPaddle();
     running = true;
     ballSpeedX = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5);
-    ballSpeedY = -1;
+    ballSpeedY = -2;
    if (scoreInterval) clearInterval(scoreInterval);
     scoreInterval = setInterval(() => {
         if (running) {
@@ -158,6 +159,8 @@ window.addEventListener("keydown", (e) => {
     }
     if (e.key === "ArrowLeft") keys.left = true;
     if (e.key === "ArrowRight") keys.right = true;
+    if (e.key === "r") resetGame();
+    if (e.key === "R") resetGame();
 });
 
 window.addEventListener("keydown", (e) => {
@@ -169,7 +172,23 @@ window.addEventListener("keyup", (e) => {
     if (e.key === "ArrowRight") keys.right = false;
 });
 
-requestAnimationFrame(loop);
 
+
+if(window.innerWidth <= 600){
+    if (leftBtn) {
+        leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
+        leftBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.left = false; });
+        leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
+    }
+
+    if (rightBtn) {
+        rightBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
+        rightBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.right = false; });
+        rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
+    }
+} 
+
+requestAnimationFrame(loop);
+   
 
 
