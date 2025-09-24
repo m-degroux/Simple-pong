@@ -1,5 +1,5 @@
 
-console.log("Slimple Pong");
+console.log("Simple Pong");
 
 const canvas = document.getElementById("pong");
 const ctx = canvas.getContext("2d");
