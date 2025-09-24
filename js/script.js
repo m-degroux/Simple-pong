@@ -157,32 +157,40 @@ function resetGame() {
 btnStart && btnStart.addEventListener("click", startGame);
 btnReset && btnReset.addEventListener("click", resetGame);
 
-window.addEventListener("keydown", (e) => {
-    // lancer avece espace
-    if (e.code === "Space") {
-        e.preventDefault();
-        if (!running) startGame();
-        return;
-    }
-    if (e.key === "ArrowLeft") keys.left = true;
-    if (e.key === "ArrowRight") keys.right = true;
-    if (e.key === "r") resetGame();
-    if (e.key === "R") resetGame();
-});
+    window.addEventListener("keydown", (e) => {
+        // lancer avece espace
+        if (e.code === "Space") {
+            e.preventDefault();
+            if (!running) startGame();
+            return;
+        }
+        if (e.key === "ArrowLeft") {
+            keys.left = true ;
+            leftBtn.classList.add("active");
+            }
+        if (e.key === "ArrowRight") {
+            keys.right = true;
+            rightBtn.classList.add("active");
+            }
+        if (e.key === "r") resetGame();
+        if (e.key === "R") resetGame();
+    });
+    window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft") {
+            keys.left = false;
+            leftBtn.classList.remove("active");
+        }
+        if (e.key === "ArrowRight") {
+            keys.right = false;
+            rightBtn.classList.remove("active");
+        }
+    });
 
-window.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") keys.left = true;
-    if (e.key === "ArrowRight") keys.right = true;
-});
-window.addEventListener("keyup", (e) => {
-    if (e.key === "ArrowLeft") keys.left = false;
-    if (e.key === "ArrowRight") keys.right = false;
-});
 
 
 
-if(window.innerWidth <= 600){
-    if (leftBtn) {
+
+if (leftBtn) {
         leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
         leftBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.left = false; });
         leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
@@ -199,7 +207,6 @@ if(window.innerWidth <= 600){
         rightBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.right = false; });
 
     }
-} 
 
 requestAnimationFrame(loop);
    

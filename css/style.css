@@ -1,5 +1,3 @@
-
-
 html {
   height: 100%;
   margin: 0;
@@ -11,8 +9,8 @@ body {
   color: var(--text, #fff);
   background-color: var(--bg, #111);
   display: flex;
-  align-items: center; 
-  justify-content: center; 
+  align-items: center;
+  justify-content: center;
   text-align: center;
 }
 
@@ -34,7 +32,7 @@ h1.tracking-in-contract {
 .score {
   font-size: clamp(16px, 2.2vw, 20px);
   margin: 12px 0;
-  color:  #ccc;
+  color: #ccc;
 }
 
 #instructions {
@@ -61,7 +59,7 @@ button {
   border: none;
   border-radius: 6px;
   background-color: #222;
-  color:  #fff;
+  color: #fff;
   min-height: 44px;
 }
 
@@ -81,26 +79,39 @@ button:hover {
   height: 70px;
   font-size: 28px;
   border-radius: 50%;
-  background: #9ceb13;
-  color: white;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+  background: transparent;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3);
   user-select: none;
   outline: none;
   -webkit-tap-highlight-color: transparent;
+  background-size: 100%;
+  background-position: center;
+}
+
+#leftBtn {
+  background-image: url(../image/flèche_gauche.png);
+}
+
+#rightBtn {
+  background-image: url(../image/flèche_droite.png);
 }
 
 .mobile-controls button:active {
-  background: #181818;
+  background: #96ee2a;
+  background-size: 100%;
 }
 
 .hidden {
   visibility: hidden;
 }
 
-@media (max-width: 100%) {
-  .mobile-controls {
-    display: flex;
-  }
+.mobile-controls button.active {
+  background: #96ee2a;
+  background-size: 100%;
+}
+
+.mobile-controls {
+  display: flex;
 }
 
 @media (max-width: 420px) {
@@ -108,6 +119,7 @@ button:hover {
     padding: 10px 16px;
     font-size: 15px;
   }
+
   .score {
     font-size: 15px;
   }
@@ -133,22 +145,27 @@ button:hover {
     letter-spacing: 1em;
     opacity: 0;
   }
+
   40% {
     opacity: 0.6;
   }
+
   100% {
     letter-spacing: normal;
     opacity: 1;
   }
 }
+
 @keyframes tracking-in-contract {
   0% {
     letter-spacing: 1em;
     opacity: 0;
   }
+
   40% {
     opacity: 0.6;
   }
+
   100% {
     letter-spacing: normal;
     opacity: 1;
@@ -156,6 +173,6 @@ button:hover {
 }
 
 .tracking-in-contract {
-	-webkit-animation: tracking-in-contract 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
-	        animation: tracking-in-contract 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
+  -webkit-animation: tracking-in-contract 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
+  animation: tracking-in-contract 0.8s cubic-bezier(0.215, 0.610, 0.355, 1.000) both;
 }
