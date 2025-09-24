@@ -17,7 +17,7 @@ const rightBtn = document.getElementById("rightBtn");
 const paddleWidth = 80;
 const paddleHeight = 10;
 const ballRadius = 10;
-const maxBallSpeedX = 6;
+const maxBallSpeedY = 10;
 const paddleSpeed = 4;
 
 let paddleX = (canvas.width - paddleWidth) / 2;
@@ -27,11 +27,13 @@ let ballX = paddleX + paddleWidth / 2;
 let ballY = paddleY - ballRadius - 1;
 let ballSpeedX = 2;
 let ballSpeedY = -2;
+let touchWall = 0;
 
 let score = 0;
 let running = false;
 let animationId = null;
 let scoreInterval = null;
+
 
 const keys = { left: false, right: false };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -81,10 +83,14 @@ function update() {
 
     // collisions avec murs
     if (ballX - ballRadius <= 0 || ballX + ballRadius >= canvas.width) {
-        ballSpeedX = -ballSpeedX;
+        ballSpeedX = -(ballSpeedX);
     }
     if (ballY - ballRadius <= 0) {
-        ballSpeedY = -ballSpeedY;
+        touchWall++;
+        if (touchWall <= 5){
+            ballSpeedY *= 1.25;
+        }
+        ballSpeedY = -(ballSpeedY) ;
     }
 
     // collision avec raquette
@@ -95,7 +101,7 @@ function update() {
         ballSpeedY > 0
     ) {
         ballSpeedY = -ballSpeedY;
-        ballSpeedX = Math.max(-maxBallSpeedX, Math.min(maxBallSpeedX, ballSpeedX));
+        ballSpeedX = Math.max(-maxBallSpeedY, Math.min(maxBallSpeedY, ballSpeedX));
     }
     // partie perdue
     if (ballY - ballRadius > canvas.height) {
@@ -138,6 +144,7 @@ function stopGame() {
     }, 5);
     instruction.innerHTML = instructionTemps;
     score = 0;
+    touchWall = 0;
 }
 
 function resetGame() {
@@ -179,12 +186,18 @@ if(window.innerWidth <= 600){
         leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
         leftBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.left = false; });
         leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
-    }
 
+        leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.left = true; });
+        leftBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.left = false; });
+    }
     if (rightBtn) {
         rightBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
         rightBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.right = false; });
         rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
+
+        rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.right = true; });
+        rightBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.right = false; });
+
     }
 } 
 
