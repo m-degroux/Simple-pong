@@ -9,6 +9,8 @@ const btnReset = document.getElementById("recommencer");
 const instruction = document.getElementById("instructions");
 const instructionTemps = document.getElementById("instructions").innerHTML;
 const btnLancer = document.getElementById("lancer");
+const tbody = document.querySelector('#scoreTable tbody');
+
 
 const leftBtn = document.getElementById("leftBtn");
 const rightBtn = document.getElementById("rightBtn");
@@ -19,6 +21,7 @@ const paddleHeight = 10;
 const ballRadius = 10;
 const maxBallSpeedY = 10;
 const paddleSpeed = 4;
+const storageKeyScores = "pong_scores_v1";
 
 let paddleX = (canvas.width - paddleWidth) / 2;
 let paddleY = (canvas.height - paddleHeight) - 10;
@@ -87,10 +90,10 @@ function update() {
     }
     if (ballY - ballRadius <= 0) {
         touchWall++;
-        if (touchWall <= 5){
+        if (touchWall <= 5) {
             ballSpeedY *= 1.25;
         }
-        ballSpeedY = -(ballSpeedY) ;
+        ballSpeedY = -(ballSpeedY);
     }
 
     // collision avec raquette
@@ -122,7 +125,7 @@ function startGame() {
     running = true;
     ballSpeedX = (Math.random() > 0.5 ? 1 : -1) * (0.5 + Math.random() * 1.5);
     ballSpeedY = -2;
-   if (scoreInterval) clearInterval(scoreInterval);
+    if (scoreInterval) clearInterval(scoreInterval);
     scoreInterval = setInterval(() => {
         if (running) {
             score++;
@@ -133,18 +136,16 @@ function startGame() {
 }
 
 function stopGame() {
-    btnStart.classList.remove("hidden");    
+    btnStart.classList.remove("hidden");
     running = false;
     paddleX = (canvas.width - paddleWidth) / 2;
     keys.left = false;
     keys.right = false;
     const finalScore = score;
-    setTimeout(() => {
-        alert("Partie terminée ! Votre score : " + finalScore);
-    }, 5);
     instruction.innerHTML = instructionTemps;
     score = 0;
     touchWall = 0;
+    tablescore(finalScore);
 }
 
 function resetGame() {
@@ -153,62 +154,110 @@ function resetGame() {
     draw();
 }
 
+function tablescore(finalScore) {
+    alert("Partie terminée ! Votre score : " + finalScore);
+    // demander le nom et enregistrer
+    let playerName = prompt('Entrez votre nom pour le tableau des scores :');
+    if (!playerName) {
+        playerName = "Anonyme";
+    }
+    const list = loadScoreList();
+    list.push({ name: playerName, score: finalScore, date: new Date().toISOString() });
+    // trier décroissant et garder top 50
+    list.sort((a, b) => b.score - a.score || new Date(b.date) - new Date(a.date));
+    saveScoreList(list.slice(0, 50));
+    renderScoreTable();
+}
+
+function renderScoreTable() {
+    tbody.innerHTML = "";
+    const list = loadScoreList();
+    list.slice(0, 50).forEach((entry, i) => {
+        const tr = document.createElement("tr");
+        const pos = document.createElement("td");
+        pos.textContent = i + 1;
+        const name = document.createElement("td");
+        name.textContent = entry.name;
+        const sc = document.createElement("td");
+        sc.textContent = entry.score;
+        const dt = document.createElement("td");
+        dt.textContent = new Date(entry.date).toLocaleString();
+        tr.append(pos, name, sc, dt);
+        tbody.appendChild(tr);
+    });
+}
+
+function loadScoreList() {
+    try {
+        const saved = localStorage.getItem(storageKeyScores);
+        if (!saved) return [];
+        return JSON.parse(saved);
+    } catch (e) {
+        console.error("Erreur de lecture des scores :", e);
+        return [];
+    }
+}
+function saveScoreList(list) {
+    localStorage.setItem(storageKeyScores, JSON.stringify(list));
+}
+
 // events
 btnStart && btnStart.addEventListener("click", startGame);
 btnReset && btnReset.addEventListener("click", resetGame);
 
-    window.addEventListener("keydown", (e) => {
-        // lancer avece espace
-        if (e.code === "Space") {
-            e.preventDefault();
-            if (!running) startGame();
-            return;
-        }
-        if (e.key === "ArrowLeft") {
-            keys.left = true ;
-            leftBtn.classList.add("active");
-            }
-        if (e.key === "ArrowRight") {
-            keys.right = true;
-            rightBtn.classList.add("active");
-            }
-        if (e.key === "r") resetGame();
-        if (e.key === "R") resetGame();
-    });
-    window.addEventListener("keyup", (e) => {
-        if (e.key === "ArrowLeft") {
-            keys.left = false;
-            leftBtn.classList.remove("active");
-        }
-        if (e.key === "ArrowRight") {
-            keys.right = false;
-            rightBtn.classList.remove("active");
-        }
-    });
+window.addEventListener("keydown", (e) => {
+    // lancer avece espace
+    if (e.code === "Space") {
+        e.preventDefault();
+        if (!running) startGame();
+        return;
+    }
+    if (e.key === "ArrowLeft") {
+        keys.left = true;
+        leftBtn.classList.add("active");
+    }
+    if (e.key === "ArrowRight") {
+        keys.right = true;
+        rightBtn.classList.add("active");
+    }
+    if (e.key === "r") resetGame();
+    if (e.key === "R") resetGame();
+});
+window.addEventListener("keyup", (e) => {
+    if (e.key === "ArrowLeft") {
+        keys.left = false;
+        leftBtn.classList.remove("active");
+    }
+    if (e.key === "ArrowRight") {
+        keys.right = false;
+        rightBtn.classList.remove("active");
+    }
+});
 
 
 
 
 
 if (leftBtn) {
-        leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
-        leftBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.left = false; });
-        leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
+    leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
+    leftBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.left = false; });
+    leftBtn.addEventListener("pointerleave", () => { keys.left = false; });
 
-        leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.left = true; });
-        leftBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.left = false; });
-    }
-    if (rightBtn) {
-        rightBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
-        rightBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.right = false; });
-        rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
+    leftBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.left = true; });
+    leftBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.left = false; });
+}
+if (rightBtn) {
+    rightBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.right = true; });
+    rightBtn.addEventListener("pointerup", (e) => { e.preventDefault(); keys.right = false; });
+    rightBtn.addEventListener("pointerleave", () => { keys.right = false; });
 
-        rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.right = true; });
-        rightBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.right = false; });
+    rightBtn.addEventListener("touchstart", (e) => { e.preventDefault(); keys.right = true; });
+    rightBtn.addEventListener("touchend", (e) => { e.preventDefault(); keys.right = false; });
 
-    }
+}
 
+renderScoreTable();
 requestAnimationFrame(loop);
-   
+
 
 
