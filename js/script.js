@@ -197,6 +197,7 @@ function loadScoreList() {
         return [];
     }
 }
+
 function saveScoreList(list) {
     localStorage.setItem(storageKeyScores, JSON.stringify(list));
 }
@@ -233,10 +234,6 @@ window.addEventListener("keyup", (e) => {
         rightBtn.classList.remove("active");
     }
 });
-
-
-
-
 
 if (leftBtn) {
     leftBtn.addEventListener("pointerdown", (e) => { e.preventDefault(); keys.left = true; });
